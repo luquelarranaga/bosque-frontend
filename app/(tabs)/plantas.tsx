@@ -1,10 +1,17 @@
+import ErrorView from "@/components/ErrorView";
 import { GradientBackground } from "@/components/GradientBackground";
 import { PlantImage } from "@/components/PlantImage";
 import { useTheme } from "@/hooks/use-theme";
 import axios from "axios";
 import { useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 interface DisplayImage {
@@ -21,6 +28,7 @@ export default function Plantas() {
   const [plantImages, setPlantImages] = useState<DisplayImage[]>([]);
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -35,6 +43,8 @@ export default function Plantas() {
           arrayholder.current = data.displayImages;
         } catch (err) {
           console.log(err);
+          setIsLoading(false);
+          setError(true);
         } finally {
           setIsLoading(false);
         }
@@ -42,6 +52,8 @@ export default function Plantas() {
       getPlantImages();
     }, []),
   );
+
+  if (error) return <ErrorView />;
 
   const handleSearch = (text: string) => {
     setSearch(text);
@@ -54,31 +66,31 @@ export default function Plantas() {
   return (
     <SafeAreaProvider>
       <GradientBackground>
-      {isLoading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={palette.tint} />
-        </View>) :
-      (
-        <SafeAreaView style={styles.safeArea}>
-          <TextInput
-            style={styles.searchBar}
-            placeholder="Buscar especies..."
-            value={search}
-            onChangeText={handleSearch}
-          />
-          <FlatList<DisplayImage>
-            contentContainerStyle={styles.plantContainer}
-            data={plantImages}
-            numColumns={2}
-            keyExtractor={(item) => item.plant_id.toString()}
-            renderItem={({ item }) => (
-              <View>
-                <PlantImage imageUrl={item.img_url} plantId={item.plant_id} />
-              </View>
-            )}
-          />
-        </SafeAreaView>
-      )}
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={palette.tint} />
+          </View>
+        ) : (
+          <SafeAreaView style={styles.safeArea}>
+            <TextInput
+              style={styles.searchBar}
+              placeholder="Buscar especies..."
+              value={search}
+              onChangeText={handleSearch}
+            />
+            <FlatList<DisplayImage>
+              contentContainerStyle={styles.plantContainer}
+              data={plantImages}
+              numColumns={2}
+              keyExtractor={(item) => item.plant_id.toString()}
+              renderItem={({ item }) => (
+                <View>
+                  <PlantImage imageUrl={item.img_url} plantId={item.plant_id} />
+                </View>
+              )}
+            />
+          </SafeAreaView>
+        )}
       </GradientBackground>
     </SafeAreaProvider>
   );
@@ -105,5 +117,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-  }
+  },
 });
