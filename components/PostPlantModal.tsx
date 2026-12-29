@@ -151,12 +151,13 @@ const styles = StyleSheet.create({
   modal: {
     alignItems: "center",
     width: "95%",
+    maxWidth: 500,
     margin: 50,
     borderRadius: 5,
     paddingTop: 10,
   },
   input: {
-    height: 20,
+    height: 40,
     width: "90%",
     fontStyle: "italic",
     margin: 5,

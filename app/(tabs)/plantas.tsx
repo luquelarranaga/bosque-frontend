@@ -2,7 +2,7 @@ import ErrorView from "@/components/ErrorView";
 import { GradientBackground } from "@/components/GradientBackground";
 import { PlantImage } from "@/components/PlantImage";
 import { useTheme } from "@/hooks/use-theme";
-import axios from "axios";
+import { api } from "@/utils/api";
 import { useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
@@ -11,6 +11,7 @@ import {
   StyleSheet,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -23,6 +24,10 @@ interface DisplayImage {
 
 export default function Plantas() {
   const { palette } = useTheme();
+  const { width } = useWindowDimensions();
+  // Each plant card takes up 190 including its margins.
+  const numColumns = Math.max(2, Math.min(6, Math.floor(width / 190)));
+
   const arrayholder = React.useRef<DisplayImage[]>([]);
 
   const [plantImages, setPlantImages] = useState<DisplayImage[]>([]);
@@ -35,8 +40,8 @@ export default function Plantas() {
       async function getPlantImages() {
         setIsLoading(true);
         try {
-          const { data } = await axios<{ displayImages: DisplayImage[] }>(
-            "https://bosque-comestible-backend.onrender.com/api/images/display_images",
+          const { data } = await api.get<{ displayImages: DisplayImage[] }>(
+            "/images/display_images",
           );
           const { displayImages } = data;
           setPlantImages(displayImages);
@@ -81,7 +86,9 @@ export default function Plantas() {
             <FlatList<DisplayImage>
               contentContainerStyle={styles.plantContainer}
               data={plantImages}
-              numColumns={2}
+              // FlatList must be recreated when the number of columns changes.
+              key={numColumns}
+              numColumns={numColumns}
               keyExtractor={(item) => item.plant_id.toString()}
               renderItem={({ item }) => (
                 <View>

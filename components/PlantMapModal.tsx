@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
   modal: {
     alignItems: "center",
     width: "60%",
+    maxWidth: 500,
     margin: 50,
     borderRadius: 5,
     paddingTop: 10,

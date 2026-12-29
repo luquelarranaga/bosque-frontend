@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
-  Dimensions,
   FlatList,
   Image,
   ListRenderItem,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
+  Pressable,
   StyleSheet,
+  Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 
 export interface PlantCarouselImage {
@@ -19,20 +22,35 @@ interface PlantImageCarouselProps {
   images: PlantCarouselImage[];
 }
 
-const SCREEN_WIDTH = Dimensions.get("window").width;
-const SLIDE_WIDTH = SCREEN_WIDTH * 0.9;
+const MAX_SLIDE_WIDTH = 500;
 
 export function PlantImageCarousel({ images }: PlantImageCarouselProps) {
+  const window = useWindowDimensions();
+  // On short browser windows, leave room for the notes below the photo.
+  const maxWidth =
+    Platform.OS === "web"
+      ? Math.min(MAX_SLIDE_WIDTH, window.height * 0.5)
+      : MAX_SLIDE_WIDTH;
+  const slideWidth = Math.min(window.width * 0.9, maxWidth);
+
+  const listRef = useRef<FlatList<PlantCarouselImage>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const index = Math.round(event.nativeEvent.contentOffset.x / SLIDE_WIDTH);
-    setActiveIndex(index);
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const index = Math.round(event.nativeEvent.contentOffset.x / slideWidth);
+    setActiveIndex(Math.max(0, Math.min(images.length - 1, index)));
+  };
+
+  const goTo = (index: number) => {
+    listRef.current?.scrollToOffset({ offset: index * slideWidth });
   };
 
   const renderItem: ListRenderItem<PlantCarouselImage> = ({ item }) => (
-    <View style={styles.slide}>
-      <Image source={{ uri: item.img_url }} style={styles.image} />
+    <View style={[styles.slide, { width: slideWidth }]}>
+      <Image
+        source={{ uri: item.img_url }}
+        style={[styles.image, { width: slideWidth }]}
+      />
     </View>
   );
 
@@ -41,29 +59,51 @@ export function PlantImageCarousel({ images }: PlantImageCarouselProps) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { width: slideWidth }]}>
       <FlatList
+        // Start again at the first photo if the window is resized.
+        key={slideWidth}
+        ref={listRef}
         data={images}
         renderItem={renderItem}
-        keyExtractor={(item) => item.image_date}
+        keyExtractor={(item) => item.img_url}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onScrollEnd}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         getItemLayout={(_, index) => ({
-          length: SLIDE_WIDTH,
-          offset: SLIDE_WIDTH * index,
+          length: slideWidth,
+          offset: slideWidth * index,
           index,
         })}
       />
       {images.length > 1 && (
         <View style={styles.dots}>
+          {Platform.OS === "web" && (
+            <Pressable
+              accessibilityLabel="Foto anterior"
+              disabled={activeIndex === 0}
+              onPress={() => goTo(activeIndex - 1)}
+            >
+              <Text style={styles.arrow}>‹</Text>
+            </Pressable>
+          )}
           {images.map((image, index) => (
             <View
-              key={image.image_date}
+              key={image.img_url}
               style={[styles.dot, index === activeIndex && styles.dotActive]}
             />
           ))}
+          {Platform.OS === "web" && (
+            <Pressable
+              accessibilityLabel="Foto siguiente"
+              disabled={activeIndex === images.length - 1}
+              onPress={() => goTo(activeIndex + 1)}
+            >
+              <Text style={styles.arrow}>›</Text>
+            </Pressable>
+          )}
         </View>
       )}
     </View>
@@ -72,17 +112,14 @@ export function PlantImageCarousel({ images }: PlantImageCarouselProps) {
 
 const styles = StyleSheet.create({
   container: {
-    width: SLIDE_WIDTH,
     marginTop: "1%",
   },
   slide: {
-    width: SLIDE_WIDTH,
     alignItems: "center",
     padding: 5,
   },
   image: {
     resizeMode: "cover",
-    width: SLIDE_WIDTH,
     aspectRatio: 1,
     borderRadius: 8,
     paddingHorizontal: "2.5%",
@@ -90,6 +127,7 @@ const styles = StyleSheet.create({
   dots: {
     flexDirection: "row",
     justifyContent: "center",
+    alignItems: "center",
     gap: 6,
     marginTop: 8,
   },
@@ -101,5 +139,11 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     backgroundColor: "rgba(255,255,255,0.95)",
+  },
+  arrow: {
+    color: "white",
+    fontSize: 32,
+    lineHeight: 32,
+    paddingHorizontal: 12,
   },
 });

@@ -1,10 +1,8 @@
-import axios from "axios";
+import { api } from "@/utils/api";
 
 export const deletePlant = async (plantId: number) => {
   try {
-    await axios.delete(
-      `https://bosque-comestible-backend.onrender.com/api/plants/${plantId}`,
-    );
+    await api.delete(`/plants/${plantId}`);
   } catch (error) {
     console.error("Submission failed:", error);
     throw error;

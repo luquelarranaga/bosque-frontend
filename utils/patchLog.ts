@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api } from "@/utils/api";
 
 interface PlantLog {
   log_id: number;
@@ -12,8 +12,8 @@ export default async function patchLog(
   body: string,
   logs: PlantLog[],
 ): Promise<PlantLog[]> {
-  const result = await axios.patch<{ log: PlantLog }>(
-    `https://bosque-comestible-backend.onrender.com/api/logs/${log.log_id}`,
+  const result = await api.patch<{ log: PlantLog }>(
+    `/logs/${log.log_id}`,
     { body: body },
   );
 

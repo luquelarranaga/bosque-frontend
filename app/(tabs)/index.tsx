@@ -4,6 +4,7 @@ import { GradientBackground } from "@/components/GradientBackground";
 import { PostPlantModal } from "@/components/PostPlantModal";
 import { Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { logOut } from "@/utils/api";
 import { useState } from "react";
 import { Image, Modal, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -30,6 +31,9 @@ export default function HomeScreen() {
             >
               {greeting}, Bernardo
             </Text>
+            <Pressable onPress={logOut} style={styles.logOut}>
+              <Text style={{ color: palette.text }}>Cerrar sesión</Text>
+            </Pressable>
           </View>
           <View style={styles.addPlant}>
             <Pressable onPress={() => setModalVisible(true)}>
@@ -58,6 +62,11 @@ const styles = StyleSheet.create({
   },
   greeting: {
     marginTop: 40,
+    marginHorizontal: 30,
+  },
+  logOut: {
+    alignSelf: "flex-start",
+    marginTop: 10,
     marginHorizontal: 30,
   },
   addPlant: {

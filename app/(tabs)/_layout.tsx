@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import React from "react";
+import { useWindowDimensions } from "react-native";
 
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -7,6 +8,7 @@ import { useTheme } from "@/hooks/use-theme";
 
 export default function TabLayout() {
   const { palette, colorScheme } = useTheme();
+  const isWide = useWindowDimensions().width >= 768;
 
   return (
     <Tabs
@@ -29,6 +31,8 @@ export default function TabLayout() {
           marginLeft: 30,
           marginRight: 30,
           paddingTop: 4,
+          // On big screens, a centred bar instead of a full-width one.
+          ...(isWide && { width: 400, left: "50%", marginLeft: -200 }),
         },
       }}
     >

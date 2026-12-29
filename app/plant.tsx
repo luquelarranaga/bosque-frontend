@@ -1,6 +1,12 @@
-import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  StyleSheet,
+} from "react-native";
 
 import { DeletePlantModal } from "@/components/DeletePlantModal";
+import ErrorView from "@/components/ErrorView";
 import { GradientBackground } from "@/components/GradientBackground";
 import LogsView from "@/components/LogsView";
 import { PlantImageCarousel } from "@/components/PlantImageCarousel";
@@ -8,7 +14,7 @@ import { PostLogModal } from "@/components/PostLogModal";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useTheme } from "@/hooks/use-theme";
 import { RouteProp, useRoute } from "@react-navigation/native";
-import axios from "axios";
+import { api } from "@/utils/api";
 import { useEffect, useState } from "react";
 import { Modal, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -46,7 +52,8 @@ export default function Plant() {
 
   const route = useRoute<RouteProp<RootStackParamList, "plant">>();
 
-  const { plantId } = route.params;
+  // Missing if someone opens /plant without a plant number.
+  const plantId = route.params?.plantId;
 
   const [plant, setPlant] = useState<Plant | null>(null);
   const [images, setImages] = useState<PlantImage[]>([]);
@@ -57,18 +64,16 @@ export default function Plant() {
 
   useEffect(() => {
     async function getPlant() {
+      if (!plantId) {
+        setIsLoading(false);
+        return;
+      }
       setIsLoading(true);
       try {
         const [plantRes, imageRes, plantLogs] = await Promise.all([
-          axios<{ plant: Plant }>(
-            `https://bosque-comestible-backend.onrender.com/api/plants/${plantId}`,
-          ),
-          axios<{ images: PlantImage[] }>(
-            `https://bosque-comestible-backend.onrender.com/api/plants/${plantId}/images`,
-          ),
-          axios<{ logs: PlantLogs[] }>(
-            `https://bosque-comestible-backend.onrender.com/api/plants/${plantId}/logs`,
-          ),
+          api.get<{ plant: Plant }>(`/plants/${plantId}`),
+          api.get<{ images: PlantImage[] }>(`/plants/${plantId}/images`),
+          api.get<{ logs: PlantLogs[] }>(`/plants/${plantId}/logs`),
         ]);
         const { plant } = plantRes.data;
         const { images } = imageRes.data;
@@ -119,7 +124,7 @@ export default function Plant() {
               onPress={() => {
                 setPostLogVisible(true);
               }}
-              style={{ position: "absolute", bottom: "4%", left: "65%" }}
+              style={styles.addLog}
             >
               <Text
                 style={[
@@ -157,6 +162,8 @@ export default function Plant() {
       </SafeAreaProvider>
     );
   }
+
+  return <ErrorView />;
 }
 
 const styles = StyleSheet.create({
@@ -171,12 +178,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#574f4941",
     width: "90%",
+    maxWidth: 900,
     height: 100,
     marginTop: "2.5%",
     borderRadius: 8,
   },
+  // On web the button sits below the notes, so it never covers their buttons.
+  addLog:
+    Platform.OS === "web"
+      ? { marginVertical: 10 }
+      : { position: "absolute", bottom: "4%", left: "65%" },
   button: {
-    paddingHorizontal: "10%",
+    paddingHorizontal: Platform.OS === "web" ? 30 : "10%",
     paddingVertical: "0.5%",
     borderRadius: 10,
     fontSize: 40,

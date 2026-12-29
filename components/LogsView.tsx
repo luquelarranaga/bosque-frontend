@@ -1,10 +1,11 @@
 import { useTheme } from "@/hooks/use-theme";
-import axios from "axios";
+import { api } from "@/utils/api";
 import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -26,27 +27,47 @@ interface LogsViewProps {
   setLogs: React.Dispatch<React.SetStateAction<PlantLog[]>>;
 }
 
+interface LogRowProps {
+  actions: React.ReactNode;
+  children: React.ReactNode;
+}
+
+/** Phones: swipe to see the buttons. Browsers: the buttons are always there. */
+function LogRow({ actions, children }: LogRowProps) {
+  if (Platform.OS === "web") {
+    return (
+      <View style={styles.webRow}>
+        <View style={styles.webRowText}>{children}</View>
+        {actions}
+      </View>
+    );
+  }
+  return (
+    <Swipeable renderRightActions={() => actions}>{children}</Swipeable>
+  );
+}
+
 export default function LogsView({ logs, setLogs }: LogsViewProps) {
   const { palette } = useTheme();
 
-  const [editModalVisible, setEditModalVisible] = useState<boolean>(false);
+  const [editingLog, setEditingLog] = useState<PlantLog | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   async function handleDelete(log_id: number) {
     setIsLoading(true);
     try {
-      await axios.delete(
-        `https://bosque-comestible-backend.onrender.com/api/logs/${log_id}`,
-      );
+      await api.delete(`/logs/${log_id}`);
 
       const updatedLogs = logs.filter(
         (currentLog) => currentLog.log_id !== log_id,
       );
 
       setLogs(updatedLogs);
-      setIsLoading(false);
     } catch (err) {
       console.log(err);
+      alert("Hubo un error al eliminar la nota.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -55,7 +76,7 @@ export default function LogsView({ logs, setLogs }: LogsViewProps) {
       <View style={styles.actionContainer}>
         <Pressable
           onPress={() => {
-            setEditModalVisible(true);
+            setEditingLog(item);
           }}
           style={[styles.button, { backgroundColor: "#294eab" }]}
         >
@@ -86,7 +107,7 @@ export default function LogsView({ logs, setLogs }: LogsViewProps) {
         numColumns={1}
         keyExtractor={(item) => item.log_id.toString()}
         renderItem={({ item }) => (
-          <Swipeable renderRightActions={() => renderRightActions(item)}>
+          <LogRow actions={renderRightActions(item)}>
             <View style={styles.log}>
               <Text
                 style={[
@@ -101,24 +122,28 @@ export default function LogsView({ logs, setLogs }: LogsViewProps) {
               </Text>
 
               <Text style={[{ color: palette.text2 }]}>{item.body}</Text>
-
-              <Modal
-                animationType="slide"
-                transparent={true}
-                visible={editModalVisible}
-              >
-                <PatchLogModal
-                  setModalVisible={setEditModalVisible}
-                  log={item}
-                  logs={logs}
-                  setLogs={setLogs}
-                />
-              </Modal>
             </View>
-          </Swipeable>
+          </LogRow>
         )}
         ItemSeparatorComponent={() => <View style={[styles.separator, {backgroundColor: palette.tint2}]} />}
       />)}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={editingLog !== null}
+        onRequestClose={() => setEditingLog(null)}
+      >
+        {editingLog && (
+          <PatchLogModal
+            setModalVisible={(visible) => {
+              if (!visible) setEditingLog(null);
+            }}
+            log={editingLog}
+            logs={logs}
+            setLogs={setLogs}
+          />
+        )}
+      </Modal>
     </View>
   );
 }
@@ -134,6 +159,13 @@ const styles = StyleSheet.create({
     marginVertical: "3%",
     paddingVertical: "2%",
     paddingHorizontal: "3%",
+  },
+  webRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  webRowText: {
+    flex: 1,
   },
   actionContainer: {
     flexDirection: "row",
