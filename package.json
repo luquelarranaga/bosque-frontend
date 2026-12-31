@@ -8,6 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "desktop": "expo export --platform web && npm --prefix desktop install && npm --prefix desktop run build",
     "lint": "expo lint"
   },
   "dependencies": {
