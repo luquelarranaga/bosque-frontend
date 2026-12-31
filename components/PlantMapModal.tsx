@@ -1,5 +1,6 @@
 import { Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import type { PlantType } from "@/utils/plantType";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -15,6 +16,7 @@ export interface MapPlant {
   species: string;
   latitude: number;
   longitude: number;
+  plant_type?: PlantType | null;
 }
 
 interface PlantMapModalProps {

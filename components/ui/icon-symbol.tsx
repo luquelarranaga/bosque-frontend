@@ -20,6 +20,7 @@ const MAPPING = {
   'chevron.right': 'chevron-right',
   'tree.fill': 'park',
   'map.fill': 'map',
+  'mountain.2.fill': 'terrain',
   pencil: 'edit',
   'bin.xmark': 'delete',
   'arrowshape.turn.up.backward.fill': 'reply',

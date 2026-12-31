@@ -7,4 +7,9 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // React Three Fiber elements have their own properties.
+    files: ['components/land/**/*.tsx'],
+    rules: { 'react/no-unknown-property': 'off' },
+  },
 ]);

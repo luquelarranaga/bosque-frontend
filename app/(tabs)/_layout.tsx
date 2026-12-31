@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import React from "react";
-import { useWindowDimensions } from "react-native";
+import { Platform, useWindowDimensions } from "react-native";
 
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -60,6 +60,17 @@ export default function TabLayout() {
           title: "Mapa",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={28} name="map.fill" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="terreno"
+        options={{
+          title: "Terreno 3D",
+          // Only on computers: hidden in the phone app and on small screens.
+          href: Platform.OS === "web" && isWide ? undefined : null,
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="mountain.2.fill" color={color} />
           ),
         }}
       />
