@@ -1,6 +1,7 @@
 import LocationPicker from "@/components/LocationPicker";
 import { PlantForm } from "@/components/PlantForm";
 import { useTheme } from "@/hooks/use-theme";
+import type { PlantSpecies } from "@/utils/plantMarker";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -13,6 +14,7 @@ export function PostPlantModal({ setModalVisible }: PostPlantModalProp) {
 
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
+  const [species, setSpecies] = useState<PlantSpecies | null>(null);
 
   const handleSaved = () => {
     alert("¡Planta guardada con éxito!");
@@ -38,10 +40,12 @@ export function PostPlantModal({ setModalVisible }: PostPlantModalProp) {
           latitude={latitude}
           longitude={longitude}
           onSaved={handleSaved}
+          onSpeciesChange={setSpecies}
         >
           <LocationPicker
             setLatitude={setLatitude}
             setLongitude={setLongitude}
+            plantMarker={species?.image}
           />
         </PlantForm>
       </View>

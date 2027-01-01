@@ -3,13 +3,13 @@ import type { MapPlant } from "@/components/PlantMapModal";
 import { Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { LandPoint, toCoordinates } from "@/utils/land";
-import type { PlantType } from "@/utils/plantType";
+import type { PlantSpecies } from "@/utils/plantMarker";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 interface NewPlantCardProps {
   position: LandPoint;
-  onTypeChange: (type: PlantType) => void;
+  onSpeciesChange: (species: PlantSpecies | null) => void;
   onSaved: (plant: MapPlant) => void;
   onClose: () => void;
 }
@@ -17,7 +17,7 @@ interface NewPlantCardProps {
 /** The form for a plant whose spot has been chosen on the land. */
 export function NewPlantCard({
   position,
-  onTypeChange,
+  onSpeciesChange,
   onSaved,
   onClose,
 }: NewPlantCardProps) {
@@ -47,7 +47,7 @@ export function NewPlantCard({
       <ScrollView contentContainerStyle={styles.content}>
         <PlantForm
           {...toCoordinates(position)}
-          onTypeChange={onTypeChange}
+          onSpeciesChange={onSpeciesChange}
           onSaved={onSaved}
         />
       </ScrollView>
