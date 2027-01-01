@@ -1,15 +1,16 @@
 import ErrorView from "@/components/ErrorView";
 import { GradientBackground } from "@/components/GradientBackground";
 import { PlantImage } from "@/components/PlantImage";
+import { SpeciesSearchBar } from "@/components/SpeciesSearchBar";
 import { useTheme } from "@/hooks/use-theme";
 import { api } from "@/utils/api";
+import { matchesSearch } from "@/utils/searchSpecies";
 import { useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  TextInput,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -28,8 +29,6 @@ export default function Plantas() {
   // Each plant card takes up 190 including its margins.
   const numColumns = Math.max(2, Math.min(6, Math.floor(width / 190)));
 
-  const arrayholder = React.useRef<DisplayImage[]>([]);
-
   const [plantImages, setPlantImages] = useState<DisplayImage[]>([]);
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -43,9 +42,7 @@ export default function Plantas() {
           const { data } = await api.get<{ displayImages: DisplayImage[] }>(
             "/images/display_images",
           );
-          const { displayImages } = data;
-          setPlantImages(displayImages);
-          arrayholder.current = data.displayImages;
+          setPlantImages(data.displayImages);
         } catch (err) {
           console.log(err);
           setIsLoading(false);
@@ -60,13 +57,9 @@ export default function Plantas() {
 
   if (error) return <ErrorView />;
 
-  const handleSearch = (text: string) => {
-    setSearch(text);
-    const updatedData = arrayholder.current.filter((item) => {
-      return item.species.toUpperCase().includes(text.toUpperCase());
-    });
-    setPlantImages(updatedData);
-  };
+  const matchingImages = plantImages.filter(({ species }) =>
+    matchesSearch(species, search),
+  );
 
   return (
     <SafeAreaProvider>
@@ -77,15 +70,14 @@ export default function Plantas() {
           </View>
         ) : (
           <SafeAreaView style={styles.safeArea}>
-            <TextInput
-              style={styles.searchBar}
-              placeholder="Buscar especies..."
+            <SpeciesSearchBar
               value={search}
-              onChangeText={handleSearch}
+              onChange={setSearch}
+              species={plantImages.map(({ species }) => species)}
             />
             <FlatList<DisplayImage>
               contentContainerStyle={styles.plantContainer}
-              data={plantImages}
+              data={matchingImages}
               // FlatList must be recreated when the number of columns changes.
               key={numColumns}
               numColumns={numColumns}
@@ -109,16 +101,6 @@ const styles = StyleSheet.create({
   },
   plantContainer: {
     alignItems: "center",
-  },
-  searchBar: {
-    height: 40,
-    marginBottom: 10,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    backgroundColor: "white",
-    marginLeft: 30,
-    marginRight: 30,
-    marginTop: 50,
   },
   loadingContainer: {
     flex: 1,

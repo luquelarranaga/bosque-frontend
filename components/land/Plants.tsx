@@ -5,13 +5,15 @@ import { useFrame } from "@react-three/fiber";
 import React, { useRef } from "react";
 import * as THREE from "three";
 import { blade, blob, createFadingMaterial, join, paint } from "./shapes";
+import { getSpeciesModel, PlantModel, useSpeciesModel } from "./speciesModels";
 
 export interface LandPlant extends MapPlant {
   position: LandPoint;
 }
 
-// One model per type, in metres. Brighter than the wild plants around them.
-const MODELS: Record<PlantType, { geometry: THREE.BufferGeometry; height: number }> = {
+// For plants of other species: one model per type, in metres. Brighter than the
+// wild plants around them.
+const TYPE_MODELS: Record<PlantType, PlantModel> = {
   tree: {
     height: 2.7,
     geometry: join([
@@ -72,7 +74,28 @@ plantMaterial.side = THREE.DoubleSide;
 const pinGeometry = new THREE.OctahedronGeometry(1).scale(0.7, 1, 0.7);
 
 export const plantHeight = (plant: MapPlant) =>
-  MODELS[getPlantType(plant)].height;
+  (getSpeciesModel(plant.species) ?? TYPE_MODELS[getPlantType(plant)]).height;
+
+/** The plant itself, looking like the marker of its species on the map. */
+function PlantMesh({ plant }: { plant: LandPlant }) {
+  const speciesModel = useSpeciesModel(plant.species);
+  // Still loading: better nothing for a moment than the wrong plant.
+  if (speciesModel === undefined) return null;
+
+  const { geometry } = speciesModel ?? TYPE_MODELS[getPlantType(plant)];
+  const { x, z } = plant.position;
+  return (
+    <mesh
+      geometry={geometry}
+      material={plantMaterial}
+      position={[x, groundHeight(x, z) - 0.03, z]}
+      // Turned a little, but still facing south like the marker does.
+      rotation-y={Math.sin(plant.plant_id * 1.7) * 0.5}
+      castShadow
+      receiveShadow
+    />
+  );
+}
 
 interface PlantsProps {
   plants: LandPlant[];
@@ -130,14 +153,7 @@ export function Plants({
       : {};
     return (
       <group key={plant.plant_id} {...handlers}>
-        <mesh
-          geometry={MODELS[getPlantType(plant)].geometry}
-          material={plantMaterial}
-          position={[x, groundHeight(x, z) - 0.03, z]}
-          rotation-y={plant.plant_id * 1.7}
-          castShadow
-          receiveShadow
-        />
+        <PlantMesh plant={plant} />
         <mesh
           ref={(pin) => {
             if (pin) pins.current.set(plant.plant_id, pin);

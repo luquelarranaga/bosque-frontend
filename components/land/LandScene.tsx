@@ -9,6 +9,7 @@ import {
   toCoordinates,
   toLand,
 } from "@/utils/land";
+import type { PlantSpecies } from "@/utils/plantMarker";
 import type { PlantType } from "@/utils/plantType";
 import { useIsFocused } from "@react-navigation/native";
 import { Canvas, ThreeEvent, useFrame } from "@react-three/fiber";
@@ -80,7 +81,7 @@ export default function LandScene() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [hint, setHint] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [newType, setNewType] = useState<PlantType>("shrub");
+  const [newSpecies, setNewSpecies] = useState<PlantSpecies | null>(null);
   const label = useRef<HTMLDivElement>(null);
   const walkerSpot = useRef<WalkerSpot | null>(null);
 
@@ -121,13 +122,13 @@ export default function LandScene() {
     const newPlant: LandPlant = {
       plant_id: NEW_PLANT,
       created_at: "",
-      species: "",
+      species: newSpecies?.name ?? "",
       ...toCoordinates(position),
-      plant_type: newType,
+      plant_type: newSpecies?.type ?? "shrub",
       position,
     };
     return [...plants, newPlant];
-  }, [plants, draft, newType]);
+  }, [plants, draft, newSpecies]);
 
   const positions = useMemo(
     () => shownPlants.map((plant) => plant.position),
@@ -357,7 +358,7 @@ export default function LandScene() {
       {draft?.plantId === NEW_PLANT && draft.position && (
         <NewPlantCard
           position={draft.position}
-          onTypeChange={setNewType}
+          onSpeciesChange={setNewSpecies}
           onSaved={handleSaved}
           onClose={cancelDraft}
         />

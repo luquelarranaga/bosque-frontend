@@ -1,12 +1,21 @@
 import { useTheme } from "@/hooks/use-theme";
 import * as Location from "expo-location";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  ImageSourcePropType,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import MapView, { Marker, Region } from "react-native-maps";
 
 interface LocationPickerProps {
   setLatitude: React.Dispatch<React.SetStateAction<number | null>>;
   setLongitude: React.Dispatch<React.SetStateAction<number | null>>;
+  /** The marker of the chosen species. */
+  plantMarker?: ImageSourcePropType;
 }
 
 const HOUSE: Region = {
@@ -49,6 +58,7 @@ const HINTS: Record<Exclude<Status, "found">, string> = {
 export default function LocationPicker({
   setLatitude,
   setLongitude,
+  plantMarker,
 }: LocationPickerProps) {
   const { palette } = useTheme();
   const map = useRef<MapView>(null);
@@ -167,7 +177,13 @@ export default function LocationPicker({
           pitchEnabled={false}
           rotateEnabled={false}
         >
-          <Marker coordinate={marker} />
+          {plantMarker ? (
+            <Marker key="plant" coordinate={marker}>
+              <Image source={plantMarker} style={styles.plantMarker} />
+            </Marker>
+          ) : (
+            <Marker key="pin" coordinate={marker} />
+          )}
         </MapView>
         <Pressable
           accessibilityRole="button"
@@ -197,6 +213,10 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
+  },
+  plantMarker: {
+    width: 70,
+    height: 70,
   },
   findMe: {
     position: "absolute",

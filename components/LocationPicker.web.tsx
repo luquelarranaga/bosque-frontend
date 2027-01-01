@@ -1,24 +1,31 @@
 import { SatelliteMap } from "@/components/SatelliteMap";
 import { useTheme } from "@/hooks/use-theme";
 import { icon, type LatLng } from "leaflet";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Marker, useMap, useMapEvents } from "react-leaflet";
-import { StyleSheet, Text, View } from "react-native";
+import { ImageSourcePropType, StyleSheet, Text, View } from "react-native";
 
-const treeIcon = icon({
-  iconUrl: require("@/assets/images/3D-tree.png").uri,
-  iconSize: [70, 70],
-});
+const TREE: ImageSourcePropType = require("@/assets/images/3D-tree.png");
+
+const markerIcon = (image: ImageSourcePropType) =>
+  icon({ iconUrl: (image as { uri: string }).uri, iconSize: [70, 70] });
 
 interface LocationPickerProps {
   setLatitude: React.Dispatch<React.SetStateAction<number | null>>;
   setLongitude: React.Dispatch<React.SetStateAction<number | null>>;
+  /** The marker of the chosen species. */
+  plantMarker?: ImageSourcePropType;
 }
 
 /** Keeps a marker in the middle of the map and reports where it is. */
-function CentreMarker({ setLatitude, setLongitude }: LocationPickerProps) {
+function CentreMarker({
+  setLatitude,
+  setLongitude,
+  plantMarker = TREE,
+}: LocationPickerProps) {
   const map = useMap();
   const [centre, setCentre] = useState<LatLng>(() => map.getCenter());
+  const plantIcon = useMemo(() => markerIcon(plantMarker), [plantMarker]);
 
   useMapEvents({ move: () => setCentre(map.getCenter()) });
 
@@ -27,7 +34,7 @@ function CentreMarker({ setLatitude, setLongitude }: LocationPickerProps) {
     setLongitude(centre.lng);
   }, [centre, setLatitude, setLongitude]);
 
-  return <Marker position={centre} icon={treeIcon} interactive={false} />;
+  return <Marker position={centre} icon={plantIcon} interactive={false} />;
 }
 
 // Browser version. Phones use LocationPicker.tsx instead.
