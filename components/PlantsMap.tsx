@@ -1,4 +1,5 @@
 import { MapPlant } from "@/components/PlantMapModal";
+import { getPlantMarker } from "@/utils/plantMarker";
 import { Image, Pressable, StyleSheet } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 
@@ -31,7 +32,7 @@ export function PlantsMap({ plants, onSelectPlant }: PlantsMapProps) {
         >
           <Pressable onPress={() => onSelectPlant(plant)}>
             <Image
-              source={require("@/assets/images/3D-tree.png")}
+              source={getPlantMarker(plant.species)}
               style={styles.marker}
             />
           </Pressable>
