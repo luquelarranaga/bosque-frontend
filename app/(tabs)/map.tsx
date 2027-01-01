@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -16,24 +17,26 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 export default function Map() {
   const { palette } = useTheme();
 
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [plants, setPlants] = useState<MapPlant[]>([]);
   const [selectedPlant, setSelectedPlant] = useState<MapPlant | null>(null);
 
-  useEffect(() => {
-    async function getPlants() {
-      setIsLoading(true);
-      try {
-        const { data } = await api.get<{ plants: MapPlant[] }>("/plants");
-        setPlants(data.plants);
-      } catch (err) {
-        console.log(err);
-      } finally {
-        setIsLoading(false);
+  // Also runs when coming back, so new and moved plants show up.
+  useFocusEffect(
+    useCallback(() => {
+      async function getPlants() {
+        try {
+          const { data } = await api.get<{ plants: MapPlant[] }>("/plants");
+          setPlants(data.plants);
+        } catch (err) {
+          console.log(err);
+        } finally {
+          setIsLoading(false);
+        }
       }
-    }
-    getPlants();
-  }, []);
+      getPlants();
+    }, []),
+  );
 
   return (
     <SafeAreaProvider>

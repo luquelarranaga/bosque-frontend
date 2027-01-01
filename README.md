@@ -27,7 +27,17 @@ Choose to run the app on:
 - Expo Go (physical device)
 - Web (limited support)
 
-## 3) Optional: reset starter project
+## 3) Optional: make the desktop app (Mac)
+
+```bash
+npm run desktop
+```
+
+This puts the installer in `desktop/dist/`. Open the `.dmg` and drag Bosque to Applications.
+
+The desktop app holds its own copy of the web version, so run this again and reinstall after changing the code. The code for the window itself is in `desktop/main.js`.
+
+## 4) Optional: reset starter project
 
 Restores the starter template and moves current app logic into `app-example/`:
 

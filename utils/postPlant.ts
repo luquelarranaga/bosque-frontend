@@ -1,9 +1,11 @@
 import { api } from "@/utils/api";
+import type { PlantType } from "@/utils/plantType";
 import axios from "axios";
 import { Platform } from "react-native";
 
 interface PlantPayload {
   species: string;
+  plant_type: PlantType;
   latitude: number;
   longitude: number;
   body: string;
@@ -43,6 +45,7 @@ export const postPlant = async (data: PlantPayload) => {
 
     const finalPayload = {
       species: data.species,
+      plant_type: data.plant_type,
       latitude: data.latitude,
       longitude: data.longitude,
       body: data.body,
