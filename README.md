@@ -37,7 +37,23 @@ This puts the installer in `desktop/dist/`. Open the `.dmg` and drag Bosque to A
 
 The desktop app holds its own copy of the web version, so run this again and reinstall after changing the code. The code for the window itself is in `desktop/main.js`.
 
-## 4) Optional: reset starter project
+## 4) Optional: change the map markers
+
+The 50 most common plants in Obejo each have their own marker in `assets/images/markers/`. They are drawn in Blender from the shapes in `scripts/markers/species.py`. To redraw one after changing it (or all of them, without a name):
+
+```bash
+blender -b --factory-startup -P scripts/markers/make_markers.py -- olea-europaea
+```
+
+The plants on the 3D land are made from the same shapes, so remake them too. They are in `assets/land/plants/`:
+
+```bash
+blender -b --factory-startup -P scripts/markers/make_models.py -- olea-europaea
+```
+
+`utils/plantMarker.ts` lists the species that can be chosen for a new plant, with the marker and the names of each. Plants saved before with a name that matches none get the green tree.
+
+## 5) Optional: reset starter project
 
 Restores the starter template and moves current app logic into `app-example/`:
 

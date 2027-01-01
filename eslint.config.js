@@ -12,4 +12,11 @@ module.exports = defineConfig([
     files: ['components/land/**/*.tsx'],
     rules: { 'react/no-unknown-property': 'off' },
   },
+  {
+    // The plant models are assets, like pictures.
+    files: ['components/land/speciesModels.ts'],
+    rules: {
+      '@typescript-eslint/no-require-imports': ['warn', { allow: ['\\.glb$'] }],
+    },
+  },
 ]);

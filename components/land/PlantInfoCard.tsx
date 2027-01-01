@@ -2,6 +2,7 @@ import { PlantTypePicker } from "@/components/PlantTypePicker";
 import { Typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { api } from "@/utils/api";
+import { findPlantSpecies } from "@/utils/plantMarker";
 import { getPlantType, PlantType } from "@/utils/plantType";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -123,10 +124,13 @@ export function PlantInfoCard({
             </Text>
           </View>
         )}
-        <PlantTypePicker
-          value={getPlantType(plant)}
-          onChange={handleTypeChange}
-        />
+        {/* Known species have a model of their own, whatever their type. */}
+        {!findPlantSpecies(plant.species) && (
+          <PlantTypePicker
+            value={getPlantType(plant)}
+            onChange={handleTypeChange}
+          />
+        )}
         {error !== "" && <Text style={{ color: palette.text }}>{error}</Text>}
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" onPress={onMove}>
