@@ -45,15 +45,8 @@ export function PlantForm({
   useEffect(() => onSpeciesChange?.(species), [species, onSpeciesChange]);
 
   const handlePostPlant = async () => {
-    if (
-      !species ||
-      images.length === 0 ||
-      latitude === null ||
-      longitude === null
-    ) {
-      alert(
-        "Por favor, elige una especie de la lista, una ubicación y al menos una foto.",
-      );
+    if (!species || latitude === null || longitude === null) {
+      alert("Por favor, elige una especie de la lista y una ubicación.");
       return;
     }
 
@@ -92,7 +85,7 @@ export function PlantForm({
         ]}
         onChangeText={setBody}
         value={body}
-        placeholder="descripcion"
+        placeholder="descripción (opcional)"
         placeholderTextColor={palette.placeholderText}
         multiline
         numberOfLines={4}

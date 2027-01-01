@@ -1,16 +1,23 @@
 import { Link } from "@react-navigation/native";
+import { PlantPlaceholder } from "@/components/PlantPlaceholder";
 import { Image, StyleSheet, View } from "react-native";
 
 interface PlantImageProps {
-  imageUrl: string;
+  /** Null for plants without photos. */
+  imageUrl: string | null;
+  species: string;
   plantId: number;
 }
 
-export function PlantImage({ imageUrl, plantId }: PlantImageProps) {
+export function PlantImage({ imageUrl, species, plantId }: PlantImageProps) {
   return (
     <View style={styles.cardContainer}>
       <Link screen="plant" params={{ plantId }}>
-        <Image source={{ uri: imageUrl }} style={styles.displayImage} />
+        {imageUrl ? (
+          <Image source={{ uri: imageUrl }} style={styles.displayImage} />
+        ) : (
+          <PlantPlaceholder species={species} />
+        )}
       </Link>
     </View>
   );

@@ -39,7 +39,7 @@ export function ImagePickerList({
             { backgroundColor: palette.button, color: palette.text },
           ]}
         >
-          añadir fotos
+          añadir fotos (opcional)
         </Text>
       </Pressable>
     </View>
