@@ -10,6 +10,7 @@ import ErrorView from "@/components/ErrorView";
 import { GradientBackground } from "@/components/GradientBackground";
 import LogsView from "@/components/LogsView";
 import { PlantImageCarousel } from "@/components/PlantImageCarousel";
+import { PlantPlaceholder } from "@/components/PlantPlaceholder";
 import { PostLogModal } from "@/components/PostLogModal";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useTheme } from "@/hooks/use-theme";
@@ -117,7 +118,11 @@ export default function Plant() {
           </Pressable>
 
           <View style={styles.safeArea}>
-            <PlantImageCarousel images={images} />
+            {images.length > 0 ? (
+              <PlantImageCarousel images={images} />
+            ) : (
+              <PlantPlaceholder species={plant.species} />
+            )}
 
             <LogsView logs={logs} setLogs={setLogs} />
             <Pressable

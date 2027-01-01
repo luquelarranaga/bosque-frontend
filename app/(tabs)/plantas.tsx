@@ -16,11 +16,19 @@ import {
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
-interface DisplayImage {
+interface Plant {
   plant_id: number;
   species: string;
-  date_taken: string;
+}
+
+interface DisplayImage {
+  plant_id: number;
   img_url: string;
+}
+
+interface PlantCard extends Plant {
+  /** Null for plants without photos. */
+  imageUrl: string | null;
 }
 
 export default function Plantas() {
@@ -29,20 +37,38 @@ export default function Plantas() {
   // Each plant card takes up 190 including its margins.
   const numColumns = Math.max(2, Math.min(6, Math.floor(width / 190)));
 
-  const [plantImages, setPlantImages] = useState<DisplayImage[]>([]);
+  const [plants, setPlants] = useState<PlantCard[]>([]);
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      async function getPlantImages() {
+      async function getPlants() {
         setIsLoading(true);
         try {
-          const { data } = await api.get<{ displayImages: DisplayImage[] }>(
-            "/images/display_images",
+          const [plantsRes, imagesRes] = await Promise.all([
+            api.get<{ plants: Plant[] }>("/plants"),
+            // Only has the plants with photos.
+            api.get<{ displayImages: DisplayImage[] }>(
+              "/images/display_images",
+            ),
+          ]);
+          const imageUrls = new Map(
+            imagesRes.data.displayImages.map((image) => [
+              image.plant_id,
+              image.img_url,
+            ]),
           );
-          setPlantImages(data.displayImages);
+          setPlants(
+            plantsRes.data.plants
+              .map(({ plant_id, species }) => ({
+                plant_id,
+                species,
+                imageUrl: imageUrls.get(plant_id) ?? null,
+              }))
+              .sort((a, b) => a.plant_id - b.plant_id),
+          );
         } catch (err) {
           console.log(err);
           setIsLoading(false);
@@ -51,13 +77,13 @@ export default function Plantas() {
           setIsLoading(false);
         }
       }
-      getPlantImages();
+      getPlants();
     }, []),
   );
 
   if (error) return <ErrorView />;
 
-  const matchingImages = plantImages.filter(({ species }) =>
+  const matchingPlants = plants.filter(({ species }) =>
     matchesSearch(species, search),
   );
 
@@ -73,18 +99,22 @@ export default function Plantas() {
             <SpeciesSearchBar
               value={search}
               onChange={setSearch}
-              species={plantImages.map(({ species }) => species)}
+              species={plants.map(({ species }) => species)}
             />
-            <FlatList<DisplayImage>
+            <FlatList<PlantCard>
               contentContainerStyle={styles.plantContainer}
-              data={matchingImages}
+              data={matchingPlants}
               // FlatList must be recreated when the number of columns changes.
               key={numColumns}
               numColumns={numColumns}
               keyExtractor={(item) => item.plant_id.toString()}
               renderItem={({ item }) => (
                 <View>
-                  <PlantImage imageUrl={item.img_url} plantId={item.plant_id} />
+                  <PlantImage
+                    imageUrl={item.imageUrl}
+                    species={item.species}
+                    plantId={item.plant_id}
+                  />
                 </View>
               )}
             />
