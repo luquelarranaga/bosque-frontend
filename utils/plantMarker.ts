@@ -638,3 +638,12 @@ export function findPlantSpecies(savedName: string): PlantSpecies | null {
 
 export const getPlantMarker = (savedName: string): ImageSourcePropType =>
   findPlantSpecies(savedName)?.image ?? DEFAULT_MARKER;
+
+/**
+ * The same for every name a species can be saved with, and fit for an address:
+ * "Encina" and "holm oak" both give "quercus-rotundifolia".
+ */
+export const getSpeciesKey = (savedName: string): string =>
+  simplify(findPlantSpecies(savedName)?.scientificName ?? savedName)
+    .trim()
+    .replace(/ /g, "-") || "sin-nombre";

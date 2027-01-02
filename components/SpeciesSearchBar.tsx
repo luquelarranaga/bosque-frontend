@@ -94,10 +94,9 @@ export function SpeciesSearchBar({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 50,
+    marginTop: 16,
     marginBottom: 10,
-    marginHorizontal: 30,
-    // Keeps the dropdown above the plants.
+    // Keeps the dropdown above what comes next.
     zIndex: 1,
   },
   searchBar: {
