@@ -24,6 +24,7 @@ const MAPPING = {
   pencil: 'edit',
   'bin.xmark': 'delete',
   'arrowshape.turn.up.backward.fill': 'reply',
+  'camera.fill': 'photo-camera',
 } as IconMapping;
 
 /**
