@@ -14,7 +14,8 @@ export interface PlantSpecies {
 /** For plants without a marker of their own. */
 const DEFAULT_MARKER: ImageSourcePropType = require("@/assets/images/3D-tree.png");
 
-// The 50 most common plants recorded in Obejo, most common first.
+// The 50 most common plants recorded in Obejo, most common first, and then
+// others that are grown there.
 // The pictures are made by scripts/markers/make_markers.py.
 const PLANT_SPECIES: PlantSpecies[] = [
   {
@@ -581,6 +582,100 @@ const PLANT_SPECIES: PlantSpecies[] = [
       "olivilla",
       "tree germander",
       "shrubby germander",
+    ],
+  },
+  // Others that are grown there.
+  {
+    name: "limonero",
+    scientificName: "Citrus limon",
+    type: "tree",
+    image: require("@/assets/images/markers/citrus-limon.png"),
+    names: ["citrus limon", "limonero", "limones", "lemon tree", "lemons"],
+  },
+  {
+    name: "naranjo",
+    scientificName: "Citrus sinensis",
+    type: "tree",
+    image: require("@/assets/images/markers/citrus-sinensis.png"),
+    names: [
+      "citrus sinensis",
+      "naranjo",
+      "naranja",
+      "naranjas",
+      "orange tree",
+      "oranges",
+    ],
+  },
+  {
+    name: "palmera datilera",
+    scientificName: "Phoenix dactylifera",
+    type: "tree",
+    image: require("@/assets/images/markers/phoenix-dactylifera.png"),
+    names: [
+      "phoenix dactylifera",
+      "palmera",
+      "palmera datilera",
+      "datilera",
+      "datiles",
+      "date palm",
+      "dates",
+    ],
+  },
+  {
+    name: "algarrobo",
+    scientificName: "Ceratonia siliqua",
+    type: "tree",
+    image: require("@/assets/images/markers/ceratonia-siliqua.png"),
+    names: [
+      "ceratonia siliqua",
+      "algarrobo",
+      "algarroba",
+      "carob",
+      "carob tree",
+    ],
+  },
+  {
+    name: "vid",
+    scientificName: "Vitis vinifera",
+    type: "shrub",
+    image: require("@/assets/images/markers/vitis-vinifera.png"),
+    names: [
+      "vitis vinifera",
+      "vid",
+      "parra",
+      "uvas",
+      "grapevine",
+      "grape vine",
+      "grapes",
+    ],
+  },
+  {
+    name: "chumbera",
+    scientificName: "Opuntia ficus-indica",
+    type: "shrub",
+    image: require("@/assets/images/markers/opuntia-ficus-indica.png"),
+    names: [
+      "opuntia ficus indica",
+      "chumbera",
+      "higuera chumba",
+      "higo chumbo",
+      "nopal",
+      "cactus",
+      "prickly pear",
+      "barbary fig",
+    ],
+  },
+  {
+    name: "girasol",
+    scientificName: "Helianthus annuus",
+    type: "herb",
+    image: require("@/assets/images/markers/helianthus-annuus.png"),
+    names: [
+      "helianthus annuus",
+      "girasol",
+      "girasoles",
+      "sunflower",
+      "sunflowers",
     ],
   },
 ];

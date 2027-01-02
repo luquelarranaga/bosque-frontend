@@ -39,7 +39,7 @@ The desktop app holds its own copy of the web version, so run this again and rei
 
 ## 4) Optional: change the map markers
 
-The 50 most common plants in Obejo each have their own marker in `assets/images/markers/`. They are drawn in Blender from the shapes in `scripts/markers/species.py`. To redraw one after changing it (or all of them, without a name):
+The 50 most common plants in Obejo, and 7 others grown there, each have their own marker in `assets/images/markers/`. They are drawn in Blender from the shapes in `scripts/markers/species.py`. To redraw one after changing it (or all of them, without a name):
 
 ```bash
 blender -b --factory-startup -P scripts/markers/make_markers.py -- olea-europaea

@@ -56,6 +56,13 @@ const FILES: Record<string, string> = {
   "Geranium lucidum": require("@/assets/land/plants/geranium-lucidum.glb"),
   "Medicago polymorpha": require("@/assets/land/plants/medicago-polymorpha.glb"),
   "Teucrium fruticans": require("@/assets/land/plants/teucrium-fruticans.glb"),
+  "Citrus limon": require("@/assets/land/plants/citrus-limon.glb"),
+  "Citrus sinensis": require("@/assets/land/plants/citrus-sinensis.glb"),
+  "Phoenix dactylifera": require("@/assets/land/plants/phoenix-dactylifera.glb"),
+  "Ceratonia siliqua": require("@/assets/land/plants/ceratonia-siliqua.glb"),
+  "Vitis vinifera": require("@/assets/land/plants/vitis-vinifera.glb"),
+  "Opuntia ficus-indica": require("@/assets/land/plants/opuntia-ficus-indica.glb"),
+  "Helianthus annuus": require("@/assets/land/plants/helianthus-annuus.glb"),
 };
 
 export interface PlantModel {

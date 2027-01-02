@@ -1,4 +1,5 @@
-"""One small model per species: the 50 most common plants recorded in Obejo.
+"""One small model per species: the 50 most common plants recorded in Obejo, and
+others that are grown there.
 
 Each draws the features people know the plant by, larger than life so they
 still read at map size. SPECIES gives each one's height within the picture.
@@ -166,6 +167,63 @@ def olea_europaea():
     for i, (place, out) in enumerate(spots_on(top, 9)):
         ball(place + out * 0.06, 0.07, ["#4b3a55", "#7f9440"][i % 2], None, 1.35)
     leafy(top, 70, 0.23, 0.065, "#b4c6a2")
+
+
+def citrus_limon():
+    trunk(0.8, 0.1, GREY_TRUNK)
+    top = crown([(0, 0, 1.2, 0.55), (-0.38, 0, 1.1, 0.4), (0.38, 0, 1.1, 0.4), (0, 0, 1.6, 0.42)], "#5f9440")
+    # Lemons hang down and end in a small point.
+    for place, out in spots_on(top, 9, 0.3, 0.05, 0.9):
+        at = place + out * 0.08 - UP * 0.03
+        way = V((out.x * 0.35, -0.15, -1)).normalized()
+        ball(at, 0.105, "#fbdc35", way, 1.3)
+        ball(at + way * 0.135, 0.036, "#fbdc35", way, 1.3)
+        keep_clear(at, 0.14)
+    leafy(top, 50, 0.24, 0.115, "#8cc356", shape="oval")
+
+
+def citrus_sinensis():
+    trunk(0.75, 0.11)
+    top = crown([(0, 0, 1.3, 0.66), (-0.3, 0, 1.2, 0.48), (0.3, 0, 1.2, 0.48)], "#467a38")
+    berries(top, 10, 0.135, ["#f58a1f", "#fb9d2c"], 0.05, 0.92)
+    blooms(top, 4, 0.12, WHITE, centre="#f7cf4a", width=0.7)
+    leafy(top, 46, 0.22, 0.115, "#64a047", shape="oval")
+
+
+def phoenix_dactylifera():
+    # A tall trunk ringed with the stubs of old leaves.
+    trunk(1.5, 0.095, "#9b7653")
+    for i in range(9):
+        ball((0, 0, 0.1 + 0.165 * i), 0.128, ["#a98561", "#8d6a4a"][i % 2], None, 0.55)
+    for base, way, length in (((0, 0.05, 1.5), (-0.5, 0.2, 1), 0.85), ((0, 0.05, 1.5), (0.5, 0.2, 1), 0.85), ((0, 0.05, 1.5), (0.05, 0.15, 1), 0.8),
+                              ((0, 0, 1.5), (-1, 0, 0.55), 0.95), ((0, 0, 1.5), (1, 0, 0.55), 0.95),
+                              ((0, -0.03, 1.48), (-1, -0.1, -0.05), 0.8), ((0, -0.03, 1.48), (1, -0.1, -0.05), 0.8)):
+        feather_leaf(base, way, length, 9, 0.3, "#7fa65a" if way[2] > 0.9 else "#93b968", 0.25, 0.4,
+                     normal=UP + V((0, -0.7, 0)), stalk="#b3b66a", shape="lance", start=0.16)
+    # Heavy bunches of dates under the leaves.
+    for x in (-0.24, 0.02, 0.27):
+        top = V((x, -0.16, 1.38))
+        stem((0, -0.04, 1.5), top, 0.022, "#e5a73c", (x * 0.2, -0.04, 0.05))
+        for i in range(17):
+            z, a = i / 16, i * 2.4
+            r = 0.095 * math.sin(math.pi * (0.18 + 0.72 * z))
+            ball(top + V((math.cos(a) * r, math.sin(a) * r, -0.32 * z)), 0.043, ["#b5622b", "#8f4522", "#d08a35"][i % 3], None, 1.35, 2)
+
+
+def ceratonia_siliqua():
+    trunk(0.8, 0.15)
+    for x in (-0.35, 0.35):
+        stem((0, 0, 0.5), (x, 0, 1.0), 0.08, TRUNK, (x * 0.15, 0, -0.06))
+    top = crown([(0, 0, 1.3, 0.56), (-0.55, 0, 1.15, 0.42), (0.55, 0, 1.15, 0.42), (-0.2, 0, 1.58, 0.38), (0.25, 0, 1.55, 0.38)], "#4d7d3c")
+    # Long brown pods, hanging in bunches.
+    for place, out in spots_on(top, 7, 0.3, 0.12, 0.85):
+        for k in (-1, 0, 1):
+            start = place + out * 0.07 + V((k * 0.05, -0.03, 0))
+            points = curve(start, start + V((k * 0.12, -0.05, -0.34 + 0.04 * abs(k))), (k * 0.05, 0, 0))
+            sweep(points, [0.045 * min(1, 0.35 + i * 0.3, 0.35 + (10 - i) * 0.3) for i in range(11)], ["#6b3a26", "#854a2e"][k == 0])
+        keep_clear(place - UP * 0.15, 0.18)
+    for base, way, out in resting_leaves(top, 20, 0.28, high=0.9, lift=0.1, out_by=0.3):
+        feather_leaf(base, way, 0.28, 3, 0.14, "#78ac54", 0.75, 0.1, normal=out)
 
 
 # ---- shrubs ----
@@ -430,6 +488,72 @@ def teucrium_fruticans():
                 leaf(at, V((a, -0.4, 0.15)), 0.1, 0.06, "#bcb8f5", FRONT, 0, "petal")
                 leaf(at, V((a * 0.6, -0.4, 0.8)), 0.1, 0.06, "#bcb8f5", FRONT, 0, "petal")
                 sweep(curve(at, at + V((a * 0.02, -0.1, 0.13)), (0, -0.03, 0.03)), [0.008] * 11, "#7168c4", sides=5)
+
+
+def vitis_vinifera():
+    # An old, twisted vine with an arm to each side.
+    for k in (-1, 1):
+        stem((k * 0.03, 0, 0), (-k * 0.03, 0, 0.62), 0.075, TRUNK, (k * 0.07, 0, 0))
+        stem((0, 0, 0.58), (k * 0.68, 0, 0.82), 0.055, TRUNK, (0, 0, 0.07))
+    def vine_leaf(at, axis, r, colour):
+        """Broad, with five points: the middle one is the longest."""
+        axis = axis.normalized()
+        u = axis.cross(UP).normalized()
+        v = u.cross(axis)
+        for a, long in ((0, 1), (-1.05, 0.88), (1.05, 0.88), (-2.1, 0.66), (2.1, 0.66)):
+            out = u * math.sin(a) - v * math.cos(a)
+            leaf(at - out * r * 0.12, out, r * long * 1.12, r * long * 1.05, colour, axis, 0.08, "heart", 0.07)
+
+    for i, (x, z) in enumerate(((-0.78, 0.98), (-0.47, 1.14), (-0.15, 1.02), (0.17, 1.16), (0.48, 1.04), (0.8, 1.0),
+                                (-0.64, 0.72), (-0.02, 0.76), (0.64, 0.74), (-0.3, 1.36), (0.36, 1.38), (0.03, 1.4))):
+        stem((x * 0.85, 0, 0.78), (x, -0.06, z), 0.018, "#a3b765")
+        vine_leaf(V((x, -0.1 - 0.03 * (i % 3), z)), V((x * 0.35, -1, 0.35)), 0.23, ["#7fb450", "#9ccb63"][i % 2])
+    for x, z in ((-0.42, 0.78), (0.3, 0.8), (0.86, 0.7), (-0.9, 0.66)):
+        big = 1 if abs(x) < 0.5 else 0.75
+        stem((x, -0.1, z + 0.08), (x, -0.24, z), 0.016, "#a3b765")
+        # Rows of grapes that narrow towards the bottom.
+        for row, (count, r) in enumerate(((5, 0.1), (6, 0.115), (5, 0.095), (3, 0.06), (1, 0))):
+            for i in range(count):
+                a = 2 * math.pi * i / count + row * 0.6
+                ball(V((x, -0.25, z)) + V((math.cos(a) * r, math.sin(a) * r, -0.095 * row)) * big, 0.066 * big,
+                     ["#6b3f8f", "#82519f", "#573279"][(i + row) % 3], detail=2)
+
+
+def opuntia_ficus_indica():
+    def pad(base, way, length, colour, turn=0.0):
+        """One flat, oval piece, with its spines. Returns its top and the way it points."""
+        way = V(way).normalized()
+        face = V((turn, -1, 0.12))
+        face = (face - way * face.dot(way)).normalized()
+        side = way.cross(face)
+        leaf(V(base) - way * length * 0.04, way, length * 1.04, length * 0.72, colour, face, 0, "oval", 0.13)
+        for s, across in ((0.25, 0), (0.42, -0.17), (0.42, 0.17), (0.6, 0), (0.77, -0.15), (0.77, 0.15)):
+            at = V(base) + way * length * s + side * length * across + face * length * 0.085
+            ball(at, 0.017, "#f6efcf", detail=1)
+            for k in (-1, 1):
+                leaf(at, face + side * k * 0.6 + way * 0.5, 0.075, 0.014, "#f6efcf", FRONT, 0, "spine", 0.5)
+        return V(base), way, side, length
+
+    def on_edge(part, angle):
+        """A place on the rim of a piece, and the way out of it. 0 is the top."""
+        base, way, side, length = part
+        out = way * math.cos(angle) + side * math.sin(angle)
+        return base + way * length * 0.5 + way * math.cos(angle) * length * 0.48 + side * math.sin(angle) * length * 0.35, out
+
+    # Starts below the ground, so it does not stand on its tip.
+    low = pad((0, 0, -0.08), (0, 0, 1), 0.66, "#6f9f5c")
+    left = pad((-0.13, -0.04, 0.46), (-0.75, 0, 0.85), 0.52, "#7fb069", -0.2)
+    right = pad((0.13, -0.02, 0.44), (0.85, 0, 0.75), 0.5, "#7fb069", 0.2)
+    middle = pad((0.02, 0.03, 0.54), (0.1, 0, 1), 0.54, "#8cbb73")
+    far = pad((-0.44, -0.06, 0.84), (-0.15, 0, 1), 0.42, "#98c67d", -0.15)
+    near = pad((0.47, -0.05, 0.74), (0.3, 0, 1), 0.42, "#98c67d", 0.15)
+    # Prickly pears along the edges, some still in flower.
+    for part, angles in ((middle, (-0.55, 0.0, 0.55)), (far, (-0.5, 0.3)), (near, (-0.35, 0.45)), (left, (-0.95,)), (right, (0.95,))):
+        for i, angle in enumerate(angles):
+            at, out = on_edge(part, angle)
+            ball(at + out * 0.07, 0.066, ["#d8423f", "#ea6a3a"][i % 2], out, 1.4)
+            if i == 1:
+                flower(at + out * 0.15, out + V((0, -0.7, 0)), 0.12, "#fbd531", "#f2a51f", 6, 0.9, 0.45)
 
 
 # ---- herbs ----
@@ -703,6 +827,27 @@ def medicago_polymorpha():
         sweep(points, [r * 0.2] * 41, "#bcc75e")
 
 
+def helianthus_annuus():
+    for x, h, size in ((0.1, 1.2, 0.4), (-0.42, 0.72, 0.25)):
+        tip, _ = stem((x * 0.2, 0, 0), (x, 0, h), 0.04, "#7fa84e", (-x * 0.15, 0, 0), 0.8)
+        axis = V((x * 0.35, -1, 0.22)).normalized()
+        at = tip + axis * 0.06
+        flower(at - axis * 0.03, axis, size, "#f2b01e", None, 15, 0.34, 0.05, shape="oval", turn=0.2)
+        flower(at, axis, size * 0.92, "#fdd231", None, 15, 0.34, 0.16, shape="oval", turn=0.41)
+        # The seeds follow a spiral, as in the real flower.
+        u = axis.cross(UP).normalized()
+        v = u.cross(axis)
+        r = size * 0.46
+        leaf(at - v * r + axis * 0.03, v, r * 2, r * 2, "#5b3a24", axis, 0, "oval", 0.1)
+        for i in range(60):
+            a, out = i * 2.39996, r * math.sqrt((i + 0.5) / 60)
+            ball(at + (u * math.cos(a) + v * math.sin(a)) * out + axis * (0.1 - 0.05 * (out / r) ** 2) * size / 0.4,
+                 size * 0.045, "#8a5a2e" if i > 24 else "#4a2e1e", detail=1)
+    for base, way, length in (((0.05, -0.02, 0.62), (1, -0.25, 0.3), 0.46), ((0.03, -0.02, 0.42), (-1, -0.35, 0.15), 0.4),
+                              ((0.02, -0.02, 0.24), (0.9, -0.4, 0.1), 0.42), ((-0.2, -0.02, 0.36), (-1, -0.2, 0.25), 0.3)):
+        leaf(base, way, length, length * 0.72, "#86b954", UP + V((0, -0.8, 0)), 0.25, "heart", 0.08)
+
+
 TREE, SHRUB, HERB = 0.94, 0.84, 0.86
 
 SPECIES = {
@@ -757,4 +902,12 @@ SPECIES = {
     "geranium-lucidum": (HERB, geranium_lucidum),
     "medicago-polymorpha": (HERB, medicago_polymorpha),
     "teucrium-fruticans": (SHRUB, teucrium_fruticans),
+    # Grown there.
+    "citrus-limon": (TREE, citrus_limon),
+    "citrus-sinensis": (TREE, citrus_sinensis),
+    "phoenix-dactylifera": (TREE, phoenix_dactylifera),
+    "ceratonia-siliqua": (TREE, ceratonia_siliqua),
+    "vitis-vinifera": (SHRUB, vitis_vinifera),
+    "opuntia-ficus-indica": (SHRUB, opuntia_ficus_indica),
+    "helianthus-annuus": (HERB, helianthus_annuus),
 }
